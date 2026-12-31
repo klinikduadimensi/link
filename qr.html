@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator QR &amp; Barcode Dua Dimensi</title>
+<link rel="icon" id="icon">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+<style>
+:root{--bg:#fbfcff;--card:#fff;--ink:#111a3a;--mute:#535c7c;--line:#111a3a;--soft:#e8efff;color-scheme:light}
+[data-theme=dark]{--bg:#0d1228;--card:#1a2142;--ink:#f3f5ff;--mute:#a7b0d0;--line:#5a669a;--soft:#202c5c;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:20px 18px}
+[hidden]{display:none!important}
+main{max-width:1050px;margin:auto;display:grid;gap:24px}
+@media(min-width:900px){main{grid-template-columns:1.1fr .9fr;align-items:start}header{grid-column:1/-1}}
+h1{font-size:clamp(34px,9vw,50px);font-weight:800;line-height:1.04;letter-spacing:-.025em;margin-top:22px}
+h2{font-size:19px;margin-bottom:4px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:none;border-radius:99px;padding:10px 16px;font-weight:700}
+:focus-visible{outline:3px solid #6d9bff;outline-offset:2px}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs button{min-height:96px;border:3px solid transparent;border-radius:26px;text-align:left;display:flex;align-items:flex-end;font-size:19px;background:#ffd23f;color:#111a3a}
+.tabs button:first-child{grid-column:1/-1;background:#1b5fd9;color:#fff}
+.tabs button:nth-child(3){background:#9be8c6}.tabs button:nth-child(4){background:#ffab9b}.tabs button:nth-child(5){background:#cbbcff}
+.tabs [aria-pressed=true]{border-color:var(--ink)}
+.tabs [aria-pressed=true]::after{content:"✓";margin-left:auto;align-self:flex-start}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+input:not([type=checkbox],[type=color]),select,textarea{width:100%;min-height:50px;padding:10px 18px;border:2px solid var(--line);border-radius:99px;background:var(--card);font-size:16px}
+textarea{border-radius:18px;min-height:100px}
+.check{flex-direction:row;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1}
+.box{background:var(--soft);border-radius:30px;padding:20px}
+input[type=color]{width:56px;height:46px;border:0;background:none;flex:none}
+.swatch[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+.main{background:#1b5fd9;border-color:#1b5fd9;color:#fff;min-height:58px;font-size:18px}
+#msg{font-weight:600;min-height:22px}#msg.err{color:#d12c2c}
+.stage{background:var(--card);border-radius:22px;min-height:260px;display:grid;place-items:center;padding:16px;text-align:center}
+canvas{max-width:100%;width:340px;height:auto;border-radius:10px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.item{background:#fff;color:#111a3a;border-radius:18px;padding:8px;text-align:center}
+.item canvas{width:100%}
+.hist{width:100%;text-align:left;border-radius:18px;background:var(--card);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media print{body{padding:0;background:#fff}header,#form,#out>:not(#batch),#batch>:not(#grid),.item button{display:none!important}main{display:block}.box{background:none;padding:0}#grid{grid-template-columns:repeat(3,1fr)}.item{break-inside:avoid;border:1px dashed #666;border-radius:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><span style="display:flex;align-items:center;gap:10px"><img id="brand" alt="" width="40" height="40">Dua Dimensi</span><button id="theme" type="button" aria-label="Ganti tema">◐</button></div>
+  <h1>Mau Generate apa hari ini?</h1>
+</header>
+
+<section id="form">
+  <div class="tabs" role="group" aria-label="Jenis kode">
+    <button data-m="url">URL / Teks</button><button data-m="wifi">Wi-Fi</button><button data-m="wa">WhatsApp</button><button data-m="barcode">Barcode 1D</button><button data-m="batch">Massal (Batch)</button>
+  </div>
+
+  <section data-p="url">
+    <label>Teks atau URL tujuan<input id="teks" placeholder="https://contoh.id/halaman" autocomplete="off"></label>
+    <div class="row"><button id="shorten">Ringkas</button><button id="copyText">Salin</button><button id="clear">Hapus</button></div>
+    <small id="count">0 karakter</small>
+  </section>
+  <section data-p="wifi">
+    <label>Nama Wi-Fi (SSID)<input id="wifiSsid" autocomplete="off"></label>
+    <label>Keamanan<select id="wifiAuth"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">Tanpa kata sandi</option></select></label>
+    <label id="passBox">Kata sandi<input id="wifiPass" type="password" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="showPass">Tampilkan kata sandi</label>
+    <label class="check"><input type="checkbox" id="wifiHidden">Jaringan tersembunyi</label>
+  </section>
+  <section data-p="wa">
+    <label>Nomor WhatsApp<input id="waPhone" type="tel" placeholder="081234567890"></label>
+    <label>Pesan otomatis (opsional)<textarea id="waMessage"></textarea></label>
+  </section>
+  <section data-p="barcode">
+    <label>Model barcode<select id="barcodeFormat"><option value="CODE128">Code 128</option><option value="EAN13">EAN-13</option><option value="CODE39">Code 39</option></select></label>
+    <label>Data kode<input id="barcodeValue" placeholder="CBT-2026-001" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="barcodeDisplayText" checked>Tampilkan teks di bawah barcode</label>
+  </section>
+  <section data-p="batch">
+    <label>Satu baris per kode: Judul | Tautan (maksimal 50)<textarea id="lines" placeholder="Ruang 01 | https://contoh.id/ruang-1"></textarea></label>
+    <div class="row"><button id="sample">Isi contoh</button><button id="empty">Kosongkan</button></div>
+  </section>
+
+  <div class="box"><section>
+    <label id="titleBox">Judul atas (opsional)<input id="judul"></label>
+    <label>Keterangan bawah (opsional)<input id="subjudul"></label>
+    <div class="row" id="colors">
+      <button class="swatch" data-c="#000000">Hitam</button><button class="swatch" data-c="#0e58a6">Biru</button><button class="swatch" data-c="#065f46">Hijau</button>
+      <input type="color" id="color" aria-label="Warna kustom">
+    </div>
+    <label id="logoBox">Logo tengah QR<select id="logo"><option value="default">Logo Dua Dimensi</option><option value="none">Tanpa logo</option><option value="custom">Unggah logo sendiri</option></select></label>
+    <input type="file" id="file" accept="image/*" aria-label="File logo" hidden>
+  </section></div>
+  <button class="main" id="make">Buat kode</button>
+  <p id="msg" role="status"></p>
+</section>
+
+<section id="out">
+  <div class="box" id="single"><section>
+    <h2>Pratinjau</h2>
+    <div class="stage"><p id="none">Belum ada kode.</p><canvas id="cv" hidden></canvas></div>
+    <section id="tools" hidden>
+      <select id="size" aria-label="Resolusi unduhan"><option value="400">Standar 400px</option><option value="720">HD 720px</option><option value="1080">Full HD 1080px</option><option value="2000">Poster 2000px</option></select>
+      <button id="copyImg">Salin gambar</button>
+      <div class="row"><button id="png">Unduh PNG</button><button id="svg">Unduh SVG</button></div>
+    </section>
+  </section></div>
+  <div class="box" id="batch" data-p="batch">
+    <div class="row" style="margin-bottom:12px"><button id="print">Cetak A4</button><button id="zip">Unduh ZIP</button></div>
+    <div id="grid"></div>
+  </div>
+  <h2>Riwayat terakhir</h2>
+  <section id="history"></section>
+  <button id="wipe">Hapus riwayat</button>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
+const LOGO = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 1163 1163'><circle cx='581.5' cy='581.5' r='581.5' fill='#008cd6'/><g fill='#fff'><path d='M411 103C450 93 468 125 468 150V1018C465 1045 440 1072 385 1049C200 970 76 790 76 581C76 360 220 173 411 103Z'/><path d='M411 103C450 93 468 125 468 150V1018C465 1045 440 1072 385 1049C200 970 76 790 76 581C76 360 220 173 411 103Z' transform='matrix(-1 0 0 1 1167 0)'/><path id='x' d='M529 403H634L581.5 465ZM529 558L581.5 496L634 558ZM504 403L569 480.5L504 558ZM660 403V558L595 480.5Z'/><use href='#x' y='199'/></g><path fill='#e60012' d='M504 45h156v320H504zM504 793h156v324H504z'/></svg>`);
+const HKEY = 'qr_dua_dimensi_history_v2', TKEY = 'qr_dua_dimensi_theme_v1';
+const FIELDS = ['teks','wifiSsid','wifiAuth','wifiPass','wifiHidden','waPhone','waMessage','barcodeFormat','barcodeValue','barcodeDisplayText'];
+let noLogo = false;
+let mode = 'url', color = '#000000', ownLogo = '', current = null, batch = [];
+
+const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; };
+const fail = (t, id) => { if (id) $(id).focus(); throw new Error(t); };
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+const save = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.append(a); a.click(); a.remove(); };
+const safe = s => s.replace(/[^\w-]+/g, '_');
+
+function setMode(m) {
+  mode = m;
+  all('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  all('[data-p]').forEach(p => p.hidden = p.dataset.p !== m);
+  $('single').hidden = $('titleBox').hidden = m === 'batch';
+  $('logoBox').hidden = m === 'barcode';
+  $('file').hidden = m === 'barcode' || $('logo').value !== 'custom';
+  $('make').textContent = { barcode: 'Buat Barcode', batch: 'Buat QR massal' }[m] || 'Buat QR Code';
+  say('');
+}
+
+function setColor(c) {
+  color = $('color').value = c;
+  all('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+  const lum = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  say(1.05 / (lum + .05) < 4.5 ? 'Warna terlalu terang, kode bisa sulit dipindai.' : '', true);
+}
+
+const loadImage = src => new Promise((ok, no) => {
+  const i = new Image();
+  i.onload = () => ok(i); i.onerror = no; i.src = src;
+});
+
+async function logoData() {
+  const m = $('logo').value;
+  if (m === 'none') return '';
+  if (m === 'custom' && !ownLogo) fail('Pilih file logo terlebih dahulu.', 'file');
+  try {
+    const i = await loadImage(m === 'custom' ? ownLogo : LOGO), c = document.createElement('canvas');
+    c.width = c.height = 200;
+    c.getContext('2d').drawImage(i, 0, 0, 200, 200);
+    return c.toDataURL();
+  } catch (e) { return ''; }
+}
+
+const text = (s, x, y, size, weight) => s ? `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="middle" fill="#0f172a">${esc(s)}</text>` : '';
+const wrap = (w, h, body) => ({ w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fff"/>${body}</svg>` });
+
+async function qrCard(payload, title, logo) {
+  if (!window.QRCode) fail('Pustaka QR belum termuat. Periksa koneksi lalu muat ulang.');
+  let qr;
+  try { qr = await QRCode.toString(payload, { type: 'svg', margin: 2, errorCorrectionLevel: 'H', color: { dark: color, light: '#ffffff' } }); }
+  catch (e) { fail('Data terlalu panjang untuk dijadikan QR.'); }
+  const sub = $('subjudul').value.trim();
+  const mid = logo ? `<circle cx="200" cy="232" r="42" fill="#fff"/><clipPath id="c"><circle cx="200" cy="232" r="36"/></clipPath><image href="${logo}" x="164" y="196" width="72" height="72" clip-path="url(#c)"/>` : '';
+  return wrap(400, sub ? 472 : 440, text(title || 'QR Code', 200, 42, 20, 700) + qr.replace('<svg ', '<svg x="30" y="62" width="340" height="340" ') + mid + text(sub, 200, 444, 14, 500));
+}
+
+function barcodeCard() {
+  if (!window.JsBarcode) fail('Pustaka barcode belum termuat.');
+  const v = $('barcodeValue').value.trim(), f = $('barcodeFormat').value;
+  if (!v) fail('Masukkan data barcode.', 'barcodeValue');
+  const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  let valid = true;
+  try { JsBarcode(node, v, { format: f, lineColor: color, width: 2.2, height: 96, margin: 14, fontSize: 15, displayValue: $('barcodeDisplayText').checked, valid: x => valid = x }); }
+  catch (e) { valid = false; }
+  if (!valid) fail('Data tidak sesuai format ' + f + '.', 'barcodeValue');
+  const bw = parseFloat(node.getAttribute('width')), bh = parseFloat(node.getAttribute('height'));
+  const title = $('judul').value.trim(), sub = $('subjudul').value.trim();
+  const w = Math.max(420, bw + 40), top = title ? 50 : 20;
+  node.setAttribute('x', (w - bw) / 2); node.setAttribute('y', top);
+  return wrap(w, top + bh + (sub ? 38 : 16), text(title, w / 2, 34, 19, 700) + node.outerHTML + text(sub, w / 2, top + bh + 22, 14, 500));
+}
+
+async function draw(canvas, card, width) {
+  const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg));
+  canvas.width = width; canvas.height = Math.round(width * card.h / card.w);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function payload() {
+  const val = id => $(id).value.trim();
+  if (mode === 'url') return val('teks') ? [val('teks'), 'URL/Teks', val('teks')] : fail('Masukkan teks atau URL.', 'teks');
+  if (mode === 'wifi') {
+    const s = val('wifiSsid'), a = $('wifiAuth').value, p = $('wifiPass').value;
+    if (!s) fail('Masukkan nama Wi-Fi.', 'wifiSsid');
+    if (a !== 'nopass' && !p) fail('Masukkan kata sandi Wi-Fi.', 'wifiPass');
+    const e = x => x.replace(/([\\;,:"])/g, '\\$1');
+    return [`WIFI:T:${a};S:${e(s)};${a === 'nopass' ? '' : 'P:' + e(p) + ';'}H:${$('wifiHidden').checked};;`, 'Wi-Fi', 'Wi-Fi: ' + s];
+  }
+  let n = val('waPhone').replace(/\D/g, '');
+  if (n.length < 8) fail('Masukkan nomor WhatsApp yang valid.', 'waPhone');
+  n = n.replace(/^0/, '62');
+  const m = val('waMessage');
+  return [`https://wa.me/${n}${m ? '?text=' + encodeURIComponent(m) : ''}`, 'WhatsApp', 'WA: +' + n];
+}
+
+async function make(keep) {
+  $('make').disabled = true;
+  try {
+    if (mode === 'batch') await makeBatch();
+    else {
+      let summary, label; noLogo = false;
+      if (mode === 'barcode') { current = barcodeCard(); summary = $('barcodeValue').value.trim(); label = $('barcodeFormat').value; }
+      else {
+        const [data, l, s] = payload(); label = l; summary = s;
+        const logo = await logoData();
+        noLogo = !logo && $('logo').value !== 'none';
+        current = await qrCard(data, $('judul').value.trim(), logo);
+      }
+      await draw($('cv'), current, current.w * 2);
+      $('cv').hidden = $('tools').hidden = false; $('none').hidden = true;
+      say(noLogo ? 'QR jadi, tetapi logo gagal dimuat. Pilih "Unggah logo sendiri" lalu pilih file logonya.' : 'Kode berhasil dibuat.', noLogo);
+      if (keep) remember(label, summary);
+      if (innerWidth < 900) $('single').scrollIntoView({ behavior: 'smooth' });
+    }
+  } catch (e) { say(e.message || 'Gagal membuat kode.', true); }
+  $('make').disabled = false;
+}
+
+async function makeBatch() {
+  const rows = $('lines').value.split('\n').map(x => x.trim()).filter(Boolean);
+  if (!rows.length) fail('Isi minimal satu baris.', 'lines');
+  if (rows.length > 50) fail('Maksimal 50 baris.', 'lines');
+  const items = rows.map((r, i) => {
+    const p = r.indexOf('|');
+    const title = (p < 0 ? '' : r.slice(0, p).trim()) || 'QR ' + (i + 1), data = r.slice(p + 1).trim();
+    if (!data) fail(`Isi setelah tanda | pada "${title}" masih kosong.`, 'lines');
+    return { title, data };
+  });
+  const logo = await logoData();
+  $('grid').textContent = ''; batch = [];
+  for (const { title, data } of items) {
+    const canvas = await draw(document.createElement('canvas'), await qrCard(data, title, logo), 800);
+    const d = document.createElement('div'), b = document.createElement('button');
+    d.className = 'item'; b.textContent = 'Unduh PNG'; b.onclick = () => save(canvas.toDataURL(), safe(title) + '.png');
+    d.append(canvas, b); $('grid').append(d); batch.push({ title, canvas });
+  }
+  say(batch.length + ' kode QR berhasil dibuat.');
+}
+
+const history_ = () => { try { return JSON.parse(store(HKEY)) || []; } catch (e) { return []; } };
+function remember(label, summary) {
+  const judul = $('judul').value.trim();
+  const fields = Object.fromEntries(FIELDS.map(id => [id, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
+  const list = history_().filter(x => x.summary !== summary || x.judul !== judul);
+  list.unshift({ mode, label, summary, judul, subjudul: $('subjudul').value.trim(), color, logoMode: $('logo').value, fields });
+  store(HKEY, JSON.stringify(list.slice(0, 5))); showHistory();
+}
+function showHistory() {
+  const list = history_();
+  $('history').textContent = list.length ? '' : 'Belum ada riwayat.';
+  $('wipe').hidden = !list.length;
+  list.forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'hist'; b.textContent = `${x.label}: ${x.judul || x.summary}`;
+    b.onclick = () => {
+      FIELDS.forEach(id => { const v = x.fields[id]; if (v === undefined) return; if ($(id).type === 'checkbox') $(id).checked = v; else $(id).value = v; });
+      $('judul').value = x.judul || ''; $('subjudul').value = x.subjudul || '';
+      $('logo').value = x.logoMode === 'none' || (x.logoMode === 'custom' && ownLogo) ? x.logoMode : 'default';
+      setColor(x.color || '#000000'); setMode(x.mode); $('passBox').hidden = $('wifiAuth').value === 'nopass'; count(); make(false);
+    };
+    $('history').append(b);
+  });
+}
+
+const count = () => { const n = $('teks').value.trim().length; $('count').textContent = n + ' karakter' + (n > 140 ? ', sebaiknya diringkas' : ''); };
+all('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+all('[data-c]').forEach(b => b.onclick = () => setColor(b.dataset.c));
+$('color').oninput = e => setColor(e.target.value);
+$('teks').oninput = count;
+$('wifiAuth').onchange = () => $('passBox').hidden = $('wifiAuth').value === 'nopass';
+$('showPass').onchange = e => $('wifiPass').type = e.target.checked ? 'text' : 'password';
+$('barcodeFormat').onchange = e => $('barcodeValue').placeholder = { EAN13: '12 atau 13 digit angka', CODE39: 'INV-2026-045', CODE128: 'CBT-2026-001' }[e.target.value];
+$('logo').onchange = () => $('file').hidden = $('logo').value !== 'custom';
+$('file').onchange = e => {
+  const f = e.target.files[0]; ownLogo = ''; if (!f) return;
+  const r = new FileReader(); r.onload = async () => {
+    try {
+      const i = await loadImage(r.result), c = document.createElement('canvas');
+      c.width = c.height = 200; c.getContext('2d').drawImage(i, 0, 0, 200, 200);
+      ownLogo = c.toDataURL(); store('dd_logo', ownLogo); say('Logo tersimpan. Tekan tombol buat kode.');
+    } catch (err) { say('File logo tidak bisa dibaca.', true); }
+  }; r.readAsDataURL(f);
+};
+$('make').onclick = () => make(true);
+all('#form input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') make(true); });
+$('shorten').onclick = async () => {
+  const u = $('teks').value.trim();
+  if (!/^https?:\/\//.test(u)) return say('URL harus diawali http:// atau https://', true);
+  say('Meringkas URL...');
+  try {
+    const r = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(u));
+    if (!r.ok) throw 0;
+    $('teks').value = (await r.text()).trim(); count(); say('URL sudah diringkas.');
+  } catch (e) { say('Gagal meringkas URL.', true); }
+};
+$('copyText').onclick = () => navigator.clipboard.writeText($('teks').value).then(() => say('Teks disalin.'), () => say('Gagal menyalin.', true));
+$('clear').onclick = () => { $('teks').value = ''; count(); $('teks').focus(); };
+$('sample').onclick = () => $('lines').value = 'Meja Registrasi 01 | https://contoh.id/reg-01\nPortal Ujian | https://contoh.id/ujian\nFormulir Kehadiran | https://contoh.id/hadir';
+$('empty').onclick = () => { $('lines').value = ''; $('grid').textContent = ''; batch = []; };
+const fileName = () => safe($('judul').value.trim() || (mode === 'barcode' ? 'Barcode_Dua_Dimensi' : 'QR_Dua_Dimensi'));
+$('png').onclick = async () => save((await draw(document.createElement('canvas'), current, +$('size').value)).toDataURL(), fileName() + '.png');
+$('svg').onclick = () => {
+  const w = +$('size').value, h = Math.round(w * current.h / current.w);
+  const s = current.svg.replace(/width="[^"]+" height="[^"]+"/, `width="${w}" height="${h}"`);
+  save(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), fileName() + '.svg');
+};
+$('copyImg').onclick = () => $('cv').toBlob(async b => {
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); say('Gambar disalin.'); }
+  catch (e) { say('Peramban menolak salin gambar. Gunakan Unduh PNG.', true); }
+});
+$('print').onclick = () => batch.length ? print() : say('Buat QR massal terlebih dahulu.', true);
+$('zip').onclick = async () => {
+  if (!batch.length || !window.JSZip) return say('Buat QR massal terlebih dahulu.', true);
+  const z = new JSZip();
+  batch.forEach((x, i) => z.file(`${i + 1}_${safe(x.title)}.png`, x.canvas.toDataURL().split(',')[1], { base64: true }));
+  save(URL.createObjectURL(await z.generateAsync({ type: 'blob' })), 'QR_Massal_Dua_Dimensi.zip');
+};
+$('wipe').onclick = () => { store(HKEY, '[]'); showHistory(); };
+const theme = t => document.documentElement.dataset.theme = t;
+theme(store(TKEY) || 'light');
+$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); store(TKEY, t); };
+ownLogo = store('dd_logo') || '';
+$('brand').src = $('icon').href = LOGO;
+setMode('url'); setColor('#000000'); showHistory();
+</script>
+</body>
+</html>
