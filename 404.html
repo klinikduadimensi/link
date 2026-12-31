@@ -1,417 +1,104 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="https://lh3.googleusercontent.com/d/196-yYlDwDc-tUVDTslzPAlBWTmf4ZbWg">
-    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/196-yYlDwDc-tUVDTslzPAlBWTmf4ZbWg">
-    <title>Halaman Tidak Ditemukan</title>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <style>
-        /* === IMPORT FONT === */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap');
-
-        /* === RESET & DASAR === */
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: #F8FAFC; 
-            color: #1F2937; 
-            font-family: 'Inter', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            margin: 0;
-            display: flex;
-            flex-direction: column; /* Membuat layout atas-bawah untuk footer */
-            min-height: 100vh; 
-        }
-
-        ::selection { background-color: rgba(14, 88, 166, 0.2); }
-        ::-moz-selection { background-color: rgba(14, 88, 166, 0.2); }
-
-        a {
-            color: #0e58a6;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-
-        a:hover { color: #0a4280; }
-
-        /* === PEMBUNGKUS KONTEN 404 (Diubah agar di tengah) === */
-        .main-wrapper {
-            flex: 1; /* Mengisi sisa layar sehingga footer selalu terdorong ke bawah */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 40px 0;
-        }
-
-        #wrap {
-            width: 90%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        #wrap::after {
-            content: "";
-            display: table;
-            clear: both;
-        }
-
-        /* === MAIN TEXT CONTENT === */
-        #main-content {
-            float: right;
-            max-width: 50%;
-            font-weight: 300;
-            font-size: 18px;
-            line-height: 1.6;
-            color: #4B5563; 
-        }
-
-        #main-content h1 {
-            margin: 0;
-            font-weight: 700;
-            font-size: 48px;
-            margin-bottom: 25px;
-            line-height: 1.2;
-            color: #111827; 
-        }
-
-        /* === SEARCH FORM === */
-        #search { margin-top: 35px; margin-bottom: 20px; position: relative; }
-
-        #search input[type='text'] {
-            width: 100%;
-            height: 50px;
-            padding: 0 20px;
-            background-color: #FFFFFF;
-            border: 2px solid #E5E7EB; 
-            outline: none;
-            font-size: 16px;
-            font-weight: 400;
-            color: #1F2937;
-            font-family: 'Inter', sans-serif;
-            transition: border-color 0.3s ease;
-            border-radius: 8px; 
-        }
-
-        #search input[type='text']:focus {
-            border-color: #0e58a6; 
-        }
-
-        #search .input-search {
-            position: absolute;
-            right: 5px;
-            top: 5px;
-            height: 40px;
-            padding: 0 20px;
-            background-color: #0e58a6; 
-            outline: none;
-            border: none;
-            font-family: 'Inter', sans-serif;
-            color: white;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            text-align: center;
-            border-radius: 6px;
-        }
-
-        #search .input-search:hover {
-            background-color: #0a4280; 
-        }
-
-        /* === NAVIGATION BUTTONS === */
-        #navigation { margin-top: 25px; display: flex; flex-wrap: wrap; gap: 10px; }
-
-        #navigation a.navigation {
-            display: inline-block;
-            background-color: #FFFFFF;
-            border: 2px solid #E5E7EB;
-            padding: 10px 20px;
-            color: #374151;
-            font-weight: 500;
-            font-size: 15px;
-            border-radius: 8px;
-        }
-
-        #navigation a.navigation:hover {
-            background-color: #F3F4F6;
-            border-color: #D1D5DB;
-            color: #0e58a6; 
-        }
-
-        /* === WORDSEARCH === */
-        #wordsearch {
-            width: 45%;
-            float: left;
-        }
-
-        #wordsearch ul {
-            margin: 0;
-            padding: 0;
-            display: grid; 
-            grid-template-columns: repeat(8, 1fr); 
-            gap: 5px;
-        }
-
-        #wordsearch ul li {
-            background-color: #E5E7EB; 
-            list-style: none;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #9CA3AF; 
-            text-transform: uppercase;
-            font-size: 24px;
-            font-weight: 600;
-            transition: all 0.5s ease;
-            border-radius: 6px;
-        }
-
-        #wordsearch ul li.selected {
-            background-color: #0e58a6; 
-            color: #FFFFFF; 
-            box-shadow: 0 4px 10px rgba(14, 88, 166, 0.3); 
-        }
-
-        /* === FOOTER DUA DIMENSI === */
-        .dd-footer {
-            background-color: #083361;
-            color: #ffffff;
-            padding: 60px 20px 20px 20px;
-            font-family: 'Lato', sans-serif; /* Menggunakan font asli footer */
-        }
-
-        .dd-footer a {
-            color: inherit; /* Menimpa warna biru global agar link footer tetap putih/abu */
-        }
-
-        .footer-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-
-        .footer-col h3 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 15px;
-            color: #fff;
-            border-bottom: 2px solid #444;
-            padding-bottom: 10px;
-            display: inline-block;
-        }
-
-        .footer-col p {
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 0 0 10px 0;
-            color: #cccccc;
-        }
-
-        .footer-col ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .footer-col ul li {
-            margin-bottom: 10px;
-            font-size: 14px;
-            color: #cccccc;
-        }
-
-        .footer-col ul li a:hover, 
-        .footer-col p a:hover {
-            color: #4da6ff;
-        }
-
-        .mt-20 {
-            margin-top: 20px;
-        }
-
-        .footer-bottom {
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid #333;
-            font-size: 11px;
-            color: #fefefe;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 15px;
-        }
-        
-        .social-links a {
-            font-size: 14px;
-            background: #0e58a6;
-            padding: 5px 12px;
-            border-radius: 4px;
-            color: #cccccc;
-        }
-
-        .social-links a:hover {
-            background: #4da6ff;
-            color: #fff;
-        }
-
-        /* === RESPONSIVE CSS === */
-        @media all and (max-width: 899px) {
-            #wrap { width: 95%; }
-            #main-content h1 { font-size: 36px; }
-        }
-
-        @media all and (max-width: 799px) {
-            #wordsearch { width: 80%; float: none; margin: 0 auto 40px auto; }
-            #wordsearch ul li { font-size: 4vw; }
-            #main-content { float: none; width: 100%; max-width: 100%; text-align: center; }
-            #main-content h1 { text-align: center; }
-            #search input[type='text'] { padding-right: 80px; }
-            #navigation { justify-content: center; }
-        }
-
-        @media all and (max-width: 499px) {
-            #main-content h1 { font-size: 28px; }
-            #wordsearch ul { gap: 3px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman Tidak Ditemukan</title>
+<link rel="icon" href="https://lh3.googleusercontent.com/d/196-yYlDwDc-tUVDTslzPAlBWTmf4ZbWg=w64">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/196-yYlDwDc-tUVDTslzPAlBWTmf4ZbWg=w180">
+<script>
+  // Tema dipasang sebelum halaman tampil agar tidak berkedip
+  (function () {
+    var t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap">
+<style>
+:root{--bg:#fbfcff;--card:#fff;--ink:#111a3a;--mute:#5b6482;--line:#111a3a;--blue:#1b5fd9;--deep:#111a3a;--accent:#ffd23f;color-scheme:light}
+.dark{--bg:#0d1228;--card:#1a2142;--ink:#f3f5ff;--mute:#a7b0d0;--line:#4a557f;--blue:#8fb4ff;--deep:#1b5fd9;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 Outfit,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.shell{width:100%;max-width:520px;flex:1;display:flex;flex-direction:column;padding:0 18px}
+.hero{padding:22px 0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:cover;border:2px solid var(--line)}
+.hero h1{margin-top:26px;font-size:clamp(36px,11vw,50px);font-weight:800;line-height:1.02;letter-spacing:-.025em}
+.shell{max-width:520px}
+.hero{padding-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;list-style:none;margin:24px 0}
+.grid li{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-weight:800;font-size:clamp(14px,4.5vw,21px);text-transform:uppercase}
+.grid b{display:grid;place-items:center;width:100%;height:100%;border-radius:7px;animation:pick .25s both;background:var(--accent);color:#10233d}
+@keyframes pick{from{background:transparent;color:var(--mute)}}
+.intro{text-align:center;color:var(--mute)}
+form{display:flex;gap:8px;margin:20px 0}
+form input{flex:1;min-width:0;height:50px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:16px}
+form button{padding:0 22px;border-radius:99px;background:var(--deep);color:#fff;font-weight:700}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav a{text-align:center;padding:12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-weight:700}
+.nav a:hover{border-color:var(--blue)}
+footer{width:100%;margin-top:40px;padding:36px 24px 24px;background:#111a3a;color:#dbe4ff;font-size:14px}
+.cols{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+footer h2{color:#fff;font-size:16px;margin-bottom:8px}
+footer ul{list-style:none}
+footer li,footer p{margin-bottom:6px}
+footer a:hover{color:var(--accent);text-decoration:underline}
+.copy{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid #ffffff26;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-
-  <div class="main-wrapper">
-      <div id="wrap">
-        <div id="wordsearch">
-          <ul>
-            <li>k</li> <li>v</li> <li>n</li> <li>z</li> <li>i</li> <li>x</li> <li>m</li> <li>e</li>
-            <li>t</li> <li>a</li> <li>x</li> <li>l</li> <li class="one">4</li> <li class="two">0</li> <li class="three">4</li> <li>y</li>
-            <li>y</li> <li>w</li> <li>v</li> <li>b</li> <li>o</li> <li>q</li> <li>d</li> <li>y</li>
-            <li>p</li> <li>a</li> <li class="four">p</li> <li class="five">a</li> <li class="six">g</li> <li class="seven">e</li> <li>v</li> <li>j</li>
-            <li>a</li> <li class="eight">n</li> <li class="nine">o</li> <li class="ten">t</li> <li>s</li> <li>c</li> <li>e</li> <li>w</li>
-            <li>v</li> <li>x</li> <li>e</li> <li>p</li> <li>c</li> <li>f</li> <li>h</li> <li>q</li>
-            <li>e</li> <li class="eleven">f</li> <li class="twelve">o</li> <li class="thirteen">u</li> <li class="fourteen">n</li> <li class="fifteen">d</li> <li>s</li> <li>w</li>
-            <li>q</li> <li>v</li> <li>o</li> <li>s</li> <li>m</li> <li>v</li> <li>f</li> <li>u</li>
-          </ul>
-        </div>
-
-        <div id="main-content">
-          <h1>Maaf, halaman tidak ditemukan.</h1>
-
-          <p>Sepertinya halaman yang Anda cari tidak dapat ditemukan. Mungkin halaman tersebut telah dipindahkan, dihapus, atau sedang tidak tersedia untuk sementara waktu.</p>
-          <p>Coba periksa kembali URL yang Anda masukkan atau gunakan navigasi di bawah ini untuk menemukan apa yang Anda butuhkan.</p>
-
-          <div id="search">
-            <form>
-              <input type="text" placeholder="Cari di situs kami..." />
-              <button type="button" class="input-search">Cari</button>
-            </form>
-          </div>
-
-          <div id="navigation">
-            <a class="navigation" href="https://klinikduadimensi.github.io/link/">Beranda</a>
-            <a class="navigation" href="https://duadimensi.co.id/tentang">Tentang Kami</a>
-            <a class="navigation" href="https://duadimensi.co.id/cabang">Peta Situs</a>
-            <a class="navigation" href="https://api.whatsapp.com/send?phone=6281127012229&text=Saya%20mau%20bertanya" target="_blank">Kontak</a>
-          </div>
-        </div>
-      </div>
+<main class="shell">
+  <header class="hero">
+    <div class="brand"><img class="logo" src="https://lh3.googleusercontent.com/d/196-yYlDwDc-tUVDTslzPAlBWTmf4ZbWg=w88" width="44" height="44" alt="">Dua Dimensi</div>
+    <h1>Halaman tidak ditemukan</h1>
+  </header>
+  <ul class="grid" aria-hidden="true"><li>k</li><li>v</li><li>n</li><li>z</li><li>i</li><li>x</li><li>m</li><li>e</li><li>t</li><li>a</li><li>x</li><li>l</li><li><b style="animation-delay:0.4s">4</b></li><li><b style="animation-delay:0.5s">0</b></li><li><b style="animation-delay:0.6s">4</b></li><li>y</li><li>y</li><li>w</li><li>v</li><li>b</li><li>o</li><li>q</li><li>d</li><li>y</li><li>p</li><li>a</li><li><b style="animation-delay:0.7s">p</b></li><li><b style="animation-delay:0.8s">a</b></li><li><b style="animation-delay:0.9s">g</b></li><li><b style="animation-delay:1.0s">e</b></li><li>v</li><li>j</li><li>a</li><li><b style="animation-delay:1.1s">n</b></li><li><b style="animation-delay:1.2s">o</b></li><li><b style="animation-delay:1.3s">t</b></li><li>s</li><li>c</li><li>e</li><li>w</li><li>v</li><li>x</li><li>e</li><li>p</li><li>c</li><li>f</li><li>h</li><li>q</li><li>e</li><li><b style="animation-delay:1.4s">f</b></li><li><b style="animation-delay:1.5s">o</b></li><li><b style="animation-delay:1.6s">u</b></li><li><b style="animation-delay:1.7s">n</b></li><li><b style="animation-delay:1.8s">d</b></li><li>s</li><li>w</li><li>q</li><li>v</li><li>o</li><li>s</li><li>m</li><li>v</li><li>f</li><li>u</li></ul>
+  <p class="intro">Halaman ini mungkin sudah dipindahkan atau dihapus. Periksa kembali alamatnya, atau cari layanan di bawah.</p>
+  <form action="https://klinikduadimensi.github.io/link/" method="get">
+    <input type="search" name="q" placeholder="Cari layanan" aria-label="Cari layanan">
+    <button>Cari</button>
+  </form>
+  <nav class="nav">
+    <a href="https://klinikduadimensi.github.io/link/">Beranda</a>
+    <a href="https://duadimensi.co.id/tentang">Tentang kami</a>
+    <a href="https://duadimensi.co.id/cabang">Cabang</a>
+    <a href="https://api.whatsapp.com/send?phone=6281127012229&amp;text=Saya%20mau%20bertanya%20program%20di%20Dua%20Dimensi%20Yogyakarta%3F" target="_blank" rel="noopener">Kontak</a>
+  </nav>
+</main>
+<footer>
+  <div class="cols">
+    <div>
+      <h2>Dua Dimensi</h2>
+      <p><strong>PT. NEUTRON BARU YOGYAKARTA</strong></p>
+      <p>Klinik Edukasi DUA DIMENSI Yogyakarta atau sebelumnya Bimbingan Belajar NEW NEUTRON Yogyakarta adalah bimbingan yang telah berpengalaman bergerak dibidang pendidikan.</p>
+    </div>
+    <div>
+      <h2>Alamat dan kontak</h2>
+      <p><a href="https://maps.app.goo.gl/4KiF9zAKyqgYqVeL6" target="_blank" rel="noopener">Jl. Taman Siswa No.162, Wirogunan, Kec. Mergangsan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55151</a></p>
+      <p><a href="tel:+62274420013">(0274) 420013</a></p>
+      <p><a href="mailto:official@duadimensi.co.id">official@duadimensi.co.id</a></p>
+      <p><a href="https://wa.me/6281127012229" target="_blank" rel="noopener">WhatsApp 081127012229</a></p>
+      <p><a href="https://www.instagram.com/duadimensi.co.id/" target="_blank" rel="noopener">Instagram</a></p>
+    </div>
+    <div>
+      <h2>Program</h2>
+      <ul><li>Reguler Prestasi</li><li>Privat Prestasi</li><li>Program Minggu</li><li>Program PILOT</li></ul>
+      <h2 style="margin-top:16px">Bimbel kelas</h2>
+      <ul><li><a href="https://duadimensi.co.id/SD">4, 5, 6 SD</a></li><li><a href="https://duadimensi.co.id/SMP">1, 2, 3 SMP</a></li><li><a href="https://duadimensi.co.id/SMA">1, 2, 3 SMA</a></li><li><a href="https://duadimensi.co.id/mhs">Mahasiswa</a></li></ul>
+    </div>
+    <div>
+      <h2>Halaman</h2>
+      <ul><li><a href="https://duadimensi.co.id/">Home</a></li><li><a href="https://duadimensi.co.id/tentang">About</a></li><li><a href="https://duadimensi.co.id/program">Program</a></li><li><a href="https://duadimensi.co.id/cabang">Cabang</a></li></ul>
+    </div>
   </div>
-
-  <footer class="dd-footer">
-      <div class="footer-content">
-          
-          <div class="footer-col">
-              <h3>Dua Dimensi</h3>
-              <p><strong>PT. NEUTRON BARU YOGYAKARTA</strong></p>
-              <p>Klinik Edukasi DUA DIMENSI Yogyakarta atau sebelumnya Bimbingan Belajar NEW NEUTRON Yogyakarta adalah bimbingan yang telah berpengalaman bergerak dibidang pendidikan.</p>
-          </div>
-
-          <div class="footer-col">
-              <h3>Alamat</h3>
-              <p><a href="https://maps.app.goo.gl/4KiF9zAKyqgYqVeL6" target="_blank" rel="noopener">Jl. Taman Siswa No.162, Wirogunan, Kec. Mergangsan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55151</a></p>
-              
-              <h3 class="mt-20">Kontak</h3>
-              <p><a href="https://wa.me/027420420013" target="_blank" rel="noopener">(0274) 420013</a></p>
-              <p>official@duadimensi.co.id</p>
-              <p>081127012229</p>
-
-              <div class="social-links">
-                  <a href="https://www.instagram.com/duadimensi.co.id/" target="_blank" rel="noopener">Instagram</a>
-                  <a href="https://wa.me/6281127012229" target="_blank" rel="noopener">WhatsApp</a>
-              </div>
-          </div>
-
-          <div class="footer-col">
-              <h3>Program</h3>
-              <ul>
-                  <li>Reguler Prestasi</li>
-                  <li>Privat Prestasi</li>
-                  <li>Program Minggu</li>
-                  <li>Program PILOT</li>
-              </ul>
-
-              <h3 class="mt-20">Bimbel Kelas</h3>
-              <ul>
-                  <li><a href="/SD">4, 5, 6 SD</a></li>
-                  <li><a href="/SMP">1, 2, 3 SMP</a></li>
-                  <li><a href="/SMA">1, 2, 3 SMA</a></li>
-                  <li><a href="/mhs">Mahasiswa</a></li>
-              </ul>
-          </div>
-
-          <div class="footer-col">
-              <h3>Halaman</h3>
-              <ul>
-                  <li><a href="/">Home</a></li>
-                  <li><a href="/tentang">About</a></li>
-                  <li><a href="/program">Program</a></li>
-                  <li><a href="/cabang">Cabang</a></li>
-              </ul>
-          </div>
-
-      </div>
-
-      <div class="footer-bottom">
-          <p>© 2026 Klinik Edukasi Dua Dimensi Yogyakarta. All Rights Reserved.</p>
-      </div>
-  </footer>
-
-  <script>
-    /* Mengatur aspek rasio kotak huruf agar selalu persegi */
-    function adjustWordsearchHeight() {
-        var liWidth = $("#wordsearch ul li").width();
-        $("#wordsearch ul li").css("height", liWidth);
-    }
-
-    $(window).on('load resize', function () {
-        adjustWordsearchHeight();
-    });
-
-    /* Animasi JQuery untuk menyorot kata kunci */
-    $(function () {
-        const classes = [".one", ".two", ".three", ".four", ".five", ".six", ".seven", ".eight", ".nine", ".ten", ".eleven", ".twelve", ".thirteen", ".fourteen", ".fifteen"];
-        let delay = 1000; // Penundaan awal (1 detik)
-
-        classes.forEach(function(className, index) {
-            setTimeout(function() {
-                $(className).addClass("selected");
-            }, delay + (index * 250)); // Muncul setiap 0.25 detik
-        });
-    });
-  </script>
-
+  <p class="copy">© 2026 Klinik Edukasi Dua Dimensi Yogyakarta. All Rights Reserved.</p>
+</footer>
 </body>
 </html>
